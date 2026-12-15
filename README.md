@@ -1,73 +1,126 @@
-# ขูดเลขต้นตะเคียน (Nuxt 4 + TypeScript)
+# ขูดเลขต้นตะเคียน — วิธีฝังเกมในเว็บ
 
-เกมขูดเลขเพื่อความบันเทิง — แตะต้นตะเคียนเพื่อทาแป้ง แล้วลูบลำต้นเพื่อเผยเลขเลือน ๆ 6 ตัวให้ตีความเอง
+ผู้เล่นลูบต้นไม้หาเลข กรอกเลขสะสมเป็นชุด แล้วกด **แทง** เกมจะส่งเลขทั้งชุดให้เว็บที่ฝังเกม ส่วนการเลือกหวย ประเภท ราคา และการแทงจริงเป็นหน้าที่ของเว็บนั้น
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-npm run typecheck && npm run lint && npm test && npm run build
+ฝังได้จากทุกเว็บ ไม่ต้องลงทะเบียนหรือตั้งค่าโดเมน
+
+## 1. แปะ iframe
+
+เปลี่ยน `https://game.example.com` เป็นโดเมนที่วางเกม
+
+```html
+<iframe
+  id="game"
+  src="https://game.example.com/"
+  title="เกมขูดเลขต้นตะเคียน"
+  style="display:block; width:100%; max-width:480px; height:100dvh; margin:0 auto; border:0"
+></iframe>
 ```
 
-## โครงสร้าง
-| ไฟล์ | หน้าที่ |
-|---|---|
-| `app/pages/index.vue` | หน้าเกม: idle → scratching → revealed |
-| `app/components/ScratchLayer.vue` | Canvas ขูดจริง (Pointer Events = mouse/touch/pen), วัดจาก alpha pixel บนตัวเลขแต่ละตัว, ค่อย ๆ ขูดทีละชั้น (`SCRATCH_STRENGTH` ใน `utils/scratch.ts`), ฝุ่นแป้งร่วง + ควันแป้งลอย |
-| `public/images/bg.webp` | พื้นหลังป่า + ลานหิน (แปลงจาก `assets-src/bg.jpeg` ด้วย `cwebp -m 6 -crop 14 26 1503 2684 -resize 1100 0 -q 76` — ตัดขอบดำรอบภาพออก) — จัดตำแหน่งที่ `.backdrop` ใน `pages/index.vue` ให้ขอบลานหินอยู่หลังโต๊ะเครื่องบูชา; เปลี่ยนภาพแล้วแก้ `--bg-ar` (กว้าง/สูง) และ `--bg-floor` (ตำแหน่งขอบลานจากบน) |
-| `public/images/sacred_tree.webp`, `offerings.webp` | ภาพฉาก 2 ชั้นพื้นใส: ต้นไม้ (ต้นฉบับ 1930×2112 ย่อเป็นกว้าง 1400) ชิดบนของฉาก / โต๊ะเครื่องบูชา 1097×512 ชิดล่าง ซ้อนกันที่โคนต้น — แปลงจาก `assets-src/sacred_tree.png` ด้วย `cwebp -m 6 -q 72 -alpha_q 80 -resize 1400 0` และ `assets-src/offerings.png` ด้วย `cwebp -m 6 -q 80 -alpha_q 90` |
-| `app/utils/rng.ts` | สุ่มด้วย `crypto.getRandomValues` + rejection sampling, เลขเป็น string เสมอ |
-| `app/utils/game.ts` | state machine แบบ pure function + validate ข้อมูลจาก storage |
-| `app/utils/powder.ts` | วาดผงแป้งแบบ procedural (seed จาก id รอบ → ลายเดิมหลัง refresh) |
-| `app/utils/storage.ts`, `plugins/persist.client.ts` | LocalStorage + ซิงก์หลายแท็บ |
-| `app/composables/useSound.ts` | เสียงสังเคราะห์ Web Audio (ไม่ต้องมีไฟล์เสียง) |
+- ถ้าเว็บมี header หรือเมนูล่าง ให้ลดความสูง เช่น `height: calc(100dvh - 120px)`
+- ช่องกรอกเลขและปุ่ม **แทง** แสดงเฉพาะตอนอยู่ใน iframe ถ้าเปิดลิงก์เกมตรง ๆ จะไม่มี
 
-## กติกาที่บังคับไว้ในโค้ด
-- เลข 6 ตัว (`DIGIT_COUNT` ใน `utils/rng.ts`) แสดงแบบเลือน ๆ บนลำต้นเท่านั้น — ไม่มีการสรุป/เฉลยเลข ไม่ขึ้น % และประวัติไม่เก็บเลข
-- กลไกลูบ: แป้งเริ่มบาง ๆ (`BASE_POWDER`) ยิ่งลูบยิ่งขาวเข้ม (เข้มสุดคุมด้วย `RUB_POWDER` — ลดค่าเพื่อให้แป้งจางกลืนกับลำต้น) เลขลายมือเบลอ ๆ ขึ้นบนแป้งตามความเข้มของรอยลูบ (วาดบน canvas ใน `ScratchLayer.vue` ไม่ใช่ข้อความ DOM) — จบรอบเมื่อแป้งบนเลขทุกตัวเข้มพอ (`RUB_ALPHA`, `DIGIT_THRESHOLD`) แล้วภาพค้างไว้ ลูบต่อไม่ได้
-- หน้าจอเป็นภาพเต็มกรอบขนาดมือถือ (กว้างไม่เกิน 480px อยู่กลางจอบนเดสก์ท็อป หน้าแรกภาพต้นไม้ขยายเต็มกรอบ ขอบซ้ายขวาถูกตัดบางส่วน — `--frame` ใน `pages/index.vue`) ไม่มี header (ปุ่มวิธีเล่น / ประวัติ / เปิดปิดเสียง ถูกเอาออกแล้ว) ข้อความและปุ่มลอยทับด้านล่างของภาพ
-- เลขสุ่มครั้งเดียวตอนเริ่มรอบ (`startRound` คืน state เดิมถ้ายังขูดไม่จบ)
-- Refresh ระหว่างขูด: เลขเดิม + รอยขูดเดิม (เก็บเส้นทางแบบ normalized แล้ว replay)
-- เปิดเผยเมื่อขูดจนเห็นเลขครบทุกตัว (ผงบนเลขแต่ละตัวหลุด ≥ 80% — `DIGIT_THRESHOLD`, กรอบเลขจาก `digitRegions()`), หลังเปิดเผย canvas ถูกถอดออก ขูดซ้ำไม่ได้
-- `touch-action: none` บน canvas กันหน้าเลื่อนระหว่างขูด
+## 2. ข้อมูลที่เกมส่ง
 
-## แถบกรอกเลข (กรอกเลข / กลับเลข / ยิง / เริ่มใหม่)
-แถบล่างของหน้า (`components/NumberBar.vue`, ตรรกะใน `utils/picks.ts`, state ใน `composables/usePicks.ts`):
-- กรอกเลข 1–6 หลัก (`PICK_MAX_DIGITS`; กลับเลข: ไม่เกิน 3 หลักสลับทุกตำแหน่ง, 4–6 หลักได้เลขเดิม + เลขกลับหน้าหลัง) แล้วกด **ยิง** หรือ Enter → เลขเข้ารายการด้านบนของแถบ (แตะเลขในรายการเพื่อลบ)
-- เปิด **กลับเลข** ไว้ → ยิงทุกการสลับตำแหน่งที่ไม่ซ้ำ (12 → 12, 21 / 123 → 6 เลข)
-- **เริ่มใหม่** → ล้างรายการเลข และจบรอบปัจจุบันกลับไปหน้าแตะขอเลข
-- รายการเลขเก็บใน LocalStorage ของเครื่อง (`takhian-scratch:picks:v1`) ไม่ส่งไปที่ใด — ถ้าจะต่อ API ให้ทำใน `shoot()` ของ `usePicks.ts`
-- ความสูงของแถบถูกกันไว้ด้วย `--panel-h` บน `.stage` ใน `pages/index.vue` ฉากจึงไม่ถูกแถบบัง
+เกมส่ง object ผ่าน `window.postMessage` (ไม่ต้อง `JSON.parse`)
 
-## ฝังในเว็บอื่นด้วย iframe
+**`ready`** ส่งเมื่อเกมโหลดเสร็จ ไม่ใช้ก็ข้ามได้
 
-เกมทำตัวเหมือนหน้า "เลขที่ชอบ" ของเว็บแม่: ผู้เล่นยิงเลขสะสมเป็นชุด แล้วกด **แทง** ครั้งเดียวเพื่อส่งทั้งชุด — การเลือกหวย ประเภท ราคา และการแทงจริงเป็นของเว็บแม่ทั้งหมด
+```json
+{ "source": "takhian-scratch", "type": "ready" }
+```
 
-เว็บแม่แปะ `<iframe src="https://โดเมนเกม/">` แล้วรับข้อความจาก `window.postMessage` (ทุกข้อความมี `source: 'takhian-scratch'`)
+**`bet`** ส่งทุกครั้งที่ผู้เล่นกด **แทง**
 
-| ทิศทาง | `type` | ข้อมูล |
+```json
+{
+  "source": "takhian-scratch",
+  "type": "bet",
+  "placements": [
+    { "number": "007142", "codes": [] },
+    { "number": "12", "codes": [] }
+  ]
+}
+```
+
+| field | ชนิด | ความหมาย |
 | --- | --- | --- |
-| เกม → เว็บแม่ | `ready` | เกมโหลดเสร็จ |
-| เกม → เว็บแม่ | `bet` | `placements: [{ number, codes: [] }]` — รูปเดียวกับเลขที่ชอบ ส่งเข้า `useBetHandoff().give()` ได้เลย (`codes` ว่างเสมอ ผู้ใช้เลือกประเภทเองที่หน้าแทง) |
+| `source` | string | `"takhian-scratch"` เสมอ |
+| `type` | string | `"ready"` หรือ `"bet"` |
+| `placements` | array | เลข 1–60 รายการ ไม่ซ้ำกัน เลขที่เพิ่มล่าสุดอยู่หน้า |
+| `placements[].number` | string | เลข 1–6 หลัก |
+| `placements[].codes` | array | ว่างเสมอ ให้ผู้เล่นเลือกประเภทการแทงในเว็บของคุณ |
 
-- เว็บแม่รับ `bet` → `give(placements)` → เปิดกล่องเลือกหวย → ไป `/lotto/bet/{typeId}/{roundId}`
-- ตอนถูกฝัง แถบล่างเป็นกล่องกรอกเลข + ปุ่มแทง (กดได้เมื่อมีเลขในชุด); เลขยังอยู่ในชุดหลังกดแทง ล้างด้วยปุ่มเริ่มใหม่
-- เปิดหน้าเกมตรง ๆ (เล่นเฉย ๆ) ไม่แสดงกล่องกรอกเลข เหลือแค่ปุ่มเริ่มใหม่
-- เกมไม่ถือ token/cookie และไม่รับข้อมูลใดจากเว็บแม่
-- ฝังได้จากทุกเว็บ ไม่ต้องตั้งค่าโดเมน (เกมส่งด้วย `postMessage(message, '*')` — ข้อมูลมีแค่เลข ห้ามใส่ token หรือข้อมูลผู้ใช้ในข้อความนี้)
-- เว็บแม่ต้องตรวจ `e.origin` ว่าเป็นโดเมนของเกม และ `e.source` ว่าเป็น iframe ของเกม ก่อนใช้เลขทุกครั้ง
-- ทดสอบ: เปิด `http://localhost:3000/host-demo.html` (`public/host-demo.html` — หน้าเว็บแม่จำลอง ใช้เป็นตัวอย่างโค้ดฝั่งเว็บแม่ได้)
-- โค้ด: `app/utils/embed.ts` (โปรโตคอล), `app/composables/useEmbed.ts` (ส่งข้อความ)
+เป็นการส่งทางเดียว เกมไม่รับข้อความจากเว็บที่ฝัง และไม่ส่งราคา ชนิดหวย token หรือข้อมูลผู้ใช้
 
-## หมอกในพื้นหลัง และขนาดแถบล่าง
-- หมอก 5 ชั้นใน `pages/index.vue` เป็น CSS ล้วน เลื่อนด้วย `transform` วนต่อเนียน: ชั้นหลัง 3 ชั้น (`.fog--far` / `--mid` / `--low` ใน `.backdrop`) อยู่หลังต้นไม้ และชั้นหน้า 2 ชั้น (`.fog--front` / `--ground` ใน `.mist`) ลอยผ่านหน้าต้นไม้และโต๊ะ — ปรับความเข้มที่ค่า alpha ของ `radial-gradient` ความเร็วที่ `animation-duration`; ปิดเองเมื่อผู้ใช้ตั้ง prefers-reduced-motion
-- ขนาดปุ่ม/ตัวอักษรของแถบล่างปรับตามความกว้างจอด้วย `--btn-h`, `--bar-fs` บน `.app` (จอ 320 → ปุ่มสูง 44px, จอ ≥ 450 → 56px) และ `--panel-h` คิดจากค่าเดียวกัน ฉากจึงไม่ถูกแถบบัง
+## 3. รับข้อมูลในเว็บของคุณ
 
-## ใช้ภาพของตัวเอง
-วางภาพพื้นใสขนาดสัดส่วนเดียวกันใน `public/images/` แล้วแก้ใน `app/pages/index.vue`:
-- `src` ของ `<img class="scene__img">` (ชั้นต้นไม้อยู่หลังผงแป้ง, ชั้นเครื่องบูชาอยู่หน้า)
-- `.trunk-zone` (left/top/width/height เป็น % ของภาพ) ให้ตรงลำต้น
-- `--cx` / `--cy` / `--zoom` บน `.stage` = จุดกึ่งกลางลำต้นและกำลังซูมตอนขูด
-- ถ้าสัดส่วนภาพเปลี่ยน แก้ `aspect-ratio` ของ `.stage` และ `.scene`
+### HTML / JavaScript
 
-ความยากของการขูดปรับที่ `app/utils/scratch.ts`: `SCRATCH_STRENGTH`, `BRUSH_RATIO`, `DIGIT_THRESHOLD`, `DIGIT_CLEAR_ALPHA`
-# takhian-scratch
+วางหลัง `<iframe>`
+
+```html
+<script>
+  const GAME_ORIGIN = 'https://game.example.com' // ไม่มี / ปิดท้าย
+  const frame = document.getElementById('game')
+
+  window.addEventListener('message', (e) => {
+    if (e.origin !== GAME_ORIGIN || e.source !== frame.contentWindow) return
+    const m = e.data
+    if (m?.source !== 'takhian-scratch' || m.type !== 'bet' || !Array.isArray(m.placements)) return
+
+    const numbers = m.placements
+      .map(p => p?.number)
+      .filter(n => typeof n === 'string' && /^\d{1,6}$/.test(n))
+    if (!numbers.length) return
+
+    console.log(numbers) // ["007142", "12"] → นำไปเปิดหน้าแทงต่อ
+  })
+</script>
+```
+
+### Vue / Nuxt
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+const GAME_ORIGIN = 'https://game.example.com' // ไม่มี / ปิดท้าย
+const frame = ref<HTMLIFrameElement>()
+
+function onMessage(e: MessageEvent) {
+  if (e.origin !== GAME_ORIGIN || e.source !== frame.value?.contentWindow) return
+  const m = e.data
+  if (m?.source !== 'takhian-scratch' || m.type !== 'bet' || !Array.isArray(m.placements)) return
+
+  const numbers: string[] = m.placements
+    .map((p: { number?: unknown } | null) => p?.number)
+    .filter((n: unknown) => typeof n === 'string' && /^\d{1,6}$/.test(n))
+  if (!numbers.length) return
+
+  console.log(numbers) // ["007142", "12"] → นำไปเปิดหน้าแทงต่อ
+}
+
+onMounted(() => window.addEventListener('message', onMessage))
+onBeforeUnmount(() => window.removeEventListener('message', onMessage))
+</script>
+
+<template>
+  <iframe
+    ref="frame"
+    :src="`${GAME_ORIGIN}/`"
+    title="เกมขูดเลขต้นตะเคียน"
+    style="display:block; width:100%; max-width:480px; height:100dvh; margin:0 auto; border:0"
+  />
+</template>
+```
+
+### ข้อควรระวัง
+
+- **ต้องเช็ก `e.origin` และ `e.source` เสมอ** เพื่อกันหน้าอื่นปลอมเป็นเกมแล้วส่งเลขเข้ามา
+- **เก็บ `number` เป็น string** ถ้าแปลงเป็นตัวเลข `"007142"` จะเหลือ `7142`
+- **กดแทงซ้ำจะได้เลขชุดเดิมอีกครั้ง** ให้แทนที่ชุดเก่า ไม่ใช่ต่อท้าย
+
+## ทดสอบ
+
+เปิด `https://game.example.com/host-demo.html` ซึ่งเป็นเว็บจำลองที่ฝังเกมไว้ กดแทงแล้วจะเห็นข้อมูลที่เกมส่งมา
