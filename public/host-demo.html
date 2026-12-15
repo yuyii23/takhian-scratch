@@ -60,6 +60,15 @@
   ] }
   const toTime = s => new Date(s.replace(' ', 'T')).getTime()
 
+  // แบบแทงในเกม: เปิดด้วย /host-demo.html?mode=ingame
+  const IN_GAME = new URLSearchParams(location.search).get('mode') === 'ingame'
+  const send = msg => frame.contentWindow.postMessage({ source: 'mylotto99', ...msg }, GAME_ORIGIN)
+  const DEMO_TYPES = [[1, 'up1'], [1, 'down1'], [2, 'up2'], [2, 'down2'], [3, 'up3'], [3, 'tode3']].map(([digits, code]) => ({ digits, code }))
+  const DEMO_LOTTERIES = [
+    { typeId: 1, roundId: 10, nameTh: 'หวยรัฐบาล', closeTime: '2099-12-31T08:30:00.000Z', types: DEMO_TYPES },
+    { typeId: 5, roundId: 31, nameTh: 'หวยลาว', closeTime: '2099-12-31T13:00:00.000Z', types: DEMO_TYPES },
+  ]
+
   let placements = null
   const give = next => { placements = next.length ? [...next] : null }
   const take = () => { const v = placements || []; placements = null; return v }
@@ -105,6 +114,12 @@
     const m = e.data
     if (!m || m.source !== SOURCE) return
     $('log').textContent = JSON.stringify(m, null, 2) + '\n\n' + $('log').textContent
+
+    if (m.type === 'ready' && IN_GAME) send({ type: 'lotteries', lotteries: DEMO_LOTTERIES })
+    if (m.type === 'place-bet') {
+      const ok = window.confirm('เว็บแม่จำลอง: ยืนยันแทง ' + m.bets.length + ' รายการ?')
+      send({ type: 'bet-result', requestId: m.requestId, status: ok ? 'done' : 'cancelled', items: ok ? m.bets.map(b => ({ ...b, ok: true, message: '' })) : [] })
+    }
 
     if (m.type === 'bet' && Array.isArray(m.placements)) {
       const clean = m.placements

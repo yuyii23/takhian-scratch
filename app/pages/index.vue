@@ -2,8 +2,10 @@
 const { current, phase, begin, commitStroke, reveal, newRound } = useGame();
 const sound = useSound();
 const { picks, clear: clearPicks } = usePicks();
-const { embedded, start: startEmbed } = useEmbed();
+const { embedded, start: startEmbed, stop: stopEmbed } = useEmbed();
+const isBetting = ref(false);
 onMounted(startEmbed);
+onBeforeUnmount(stopEmbed);
 
 const hint = computed(() =>
   phase.value === "idle"
@@ -141,10 +143,13 @@ watch(
           :can-restart="phase === 'revealed' || picks.length > 0"
           @shoot="sound.tap()"
           @bet="sound.tap()"
+          @open="isBetting = true"
           @restart="onRestart"
         />
       </div>
     </main>
+
+    <BetSheet v-if="isBetting" @close="isBetting = false" />
   </div>
 </template>
 

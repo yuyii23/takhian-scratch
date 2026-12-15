@@ -5,10 +5,10 @@ const props = defineProps<{
   canRestart: boolean;
   hint: string;
 }>();
-const emit = defineEmits<{ shoot: []; restart: []; bet: [] }>();
+const emit = defineEmits<{ shoot: []; restart: []; bet: []; open: [] }>();
 
 const { picks, load, shoot, remove } = usePicks();
-const { embedded, bet } = useEmbed();
+const { embedded, lotteries, bet } = useEmbed();
 const digits = ref("");
 const reverse = ref(false);
 
@@ -28,7 +28,11 @@ function onShoot() {
 }
 
 function onBet() {
-  if (bet(picks.value)) emit("bet");
+  // เว็บแม่ส่งหวยที่เปิดรับมาแล้ว ให้เลือกหวยและใส่ราคาในเกมต่อเลย
+  if (lotteries.value.length) {
+    emit("bet");
+    emit("open");
+  } else if (bet(picks.value)) emit("bet");
 }
 </script>
 
