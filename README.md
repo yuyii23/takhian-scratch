@@ -12,7 +12,7 @@
 | หน้าที่แปะเกม | ใส่ลิงก์หน้าแทงใน `betUrl` | เขียน JavaScript รับข้อความ |
 | หน้าแทง | อ่านเลขจากลิงก์ | ส่งเลขต่อเอง |
 
-ทุกตัวอย่างให้เปลี่ยน `https://game.example.com` เป็นโดเมนที่วางเกม
+เกมอยู่ที่ https://takhian-scratch.pages.dev/ ก๊อปตัวอย่างด้านล่างไปใช้ได้เลย
 
 ## แบบ A: ไปหน้าแทงทันที
 
@@ -22,7 +22,7 @@
 
 ```html
 <iframe
-  src="https://game.example.com/?betUrl=https://your-site.com/bet"
+  src="https://takhian-scratch.pages.dev/?betUrl=https://your-site.com/bet"
   title="เกมขูดเลขต้นตะเคียน"
   style="display:block; width:100%; max-width:480px; height:100dvh; margin:0 auto; border:0"
 ></iframe>
@@ -59,7 +59,7 @@ https://your-site.com/bet?numbers=007142%2C12
 ```html
 <iframe
   id="game"
-  src="https://game.example.com/"
+  src="https://takhian-scratch.pages.dev/"
   title="เกมขูดเลขต้นตะเคียน"
   style="display:block; width:100%; max-width:480px; height:100dvh; margin:0 auto; border:0"
 ></iframe>
@@ -106,7 +106,7 @@ https://your-site.com/bet?numbers=007142%2C12
 
 ```html
 <script>
-  const GAME_ORIGIN = 'https://game.example.com' // ไม่มี / ปิดท้าย
+  const GAME_ORIGIN = 'https://takhian-scratch.pages.dev' // ไม่มี / ปิดท้าย
   const frame = document.getElementById('game')
 
   window.addEventListener('message', (e) => {
@@ -130,7 +130,7 @@ https://your-site.com/bet?numbers=007142%2C12
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const GAME_ORIGIN = 'https://game.example.com' // ไม่มี / ปิดท้าย
+const GAME_ORIGIN = 'https://takhian-scratch.pages.dev' // ไม่มี / ปิดท้าย
 const frame = ref<HTMLIFrameElement>()
 
 function onMessage(e: MessageEvent) {
@@ -173,4 +173,4 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
 ## ทดสอบ
 
-เปิด `https://game.example.com/host-demo.html` ซึ่งเป็นเว็บจำลองที่ฝังเกมแบบ B ไว้ กดแทงแล้วจะเห็นข้อมูลที่เกมส่งมา
+เปิด `https://takhian-scratch.pages.dev/host-demo.html` ซึ่งเป็นเว็บจำลองที่ฝังเกมแบบ B ไว้ กดแทงแล้วจะเห็นข้อมูลที่เกมส่งมา
