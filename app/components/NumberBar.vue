@@ -5,10 +5,10 @@ const props = defineProps<{
   canRestart: boolean;
   hint: string;
 }>();
-const emit = defineEmits<{ shoot: []; restart: []; bet: []; open: [] }>();
+const emit = defineEmits<{ shoot: []; restart: []; bet: [] }>();
 
 const { picks, load, shoot, remove } = usePicks();
-const { embedded, lotteries, bet } = useEmbed();
+const { embedded, bet } = useEmbed();
 const digits = ref("");
 const reverse = ref(false);
 
@@ -28,21 +28,17 @@ function onShoot() {
 }
 
 function onBet() {
-  // เว็บแม่ส่งหวยที่เปิดรับมาแล้ว ให้เลือกหวยและใส่ราคาในเกมต่อเลย
-  if (lotteries.value.length) {
-    emit("bet");
-    emit("open");
-  } else if (bet(picks.value)) emit("bet");
+  if (bet(picks.value)) emit("bet");
 }
 </script>
 
 <template>
-  <section class="bar" aria-label="กรอกเลขและยิงเลข">
+  <section class="bar" aria-label="กรอกเลขและเพิ่มเข้าชุด">
     <div class="bar__top">
       <ul
         v-if="picks.length"
         class="picks"
-        aria-label="เลขที่ยิงแล้ว แตะเพื่อลบ"
+        aria-label="เลขในชุด แตะเพื่อลบ"
       >
         <li v-for="n in picks" :key="n">
           <button
@@ -87,20 +83,24 @@ function onBet() {
         class="btn btn--ghost bar__btn"
         :class="{ 'is-on': reverse }"
         :aria-pressed="reverse"
+        aria-label="กลับเลข"
+        title="กลับเลข"
         @click="reverse = !reverse"
       >
-        กลับเลข
+        <SwapIcon />
       </button>
       <button type="submit" class="btn btn--gold bar__btn" :disabled="!digits">
-        ยิง
+        ตกลง
       </button>
       <button
         type="button"
         class="btn btn--ghost bar__btn"
         :disabled="!props.canRestart"
+        aria-label="เริ่มใหม่"
+        title="เริ่มใหม่"
         @click="emit('restart')"
       >
-        เริ่มใหม่
+        <ResetIcon />
       </button>
     </form>
   </section>
@@ -118,7 +118,7 @@ function onBet() {
   border-radius: 16px;
 }
 .bar__top {
-  height: 28px;
+  min-height: 28px;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -138,33 +138,27 @@ function onBet() {
   color: rgb(35 21 9 / 0.7);
 }
 .bar__hint {
-  margin: 0 auto;
+  margin: 0;
   max-width: 100%;
-  height: 28px;
-  padding: 0 14px;
-  border-radius: 99px;
-  background: rgb(20 13 8 / 0.78);
-  line-height: 28px;
-  font-size: 0.9em;
-  text-align: center;
   color: var(--beige);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 0.7em;
+  font-weight: 500;
+  overflow: hidden;
 }
 .picks {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  max-height: calc(28px + 20dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dim) transparent;
   width: 100%;
-}
-.picks::-webkit-scrollbar {
-  display: none;
 }
 .pick {
   height: 28px;

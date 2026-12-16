@@ -2,10 +2,8 @@
 const { current, phase, begin, commitStroke, reveal, newRound } = useGame();
 const sound = useSound();
 const { picks, clear: clearPicks } = usePicks();
-const { embedded, start: startEmbed, stop: stopEmbed } = useEmbed();
-const isBetting = ref(false);
+const { embedded, start: startEmbed } = useEmbed();
 onMounted(startEmbed);
-onBeforeUnmount(stopEmbed);
 
 const hint = computed(() =>
   phase.value === "idle"
@@ -13,7 +11,7 @@ const hint = computed(() =>
     : phase.value === "scratching"
       ? "ลูบต่อไปจนเห็นเลขครบ"
       : embedded.value
-        ? "กรอกเลขที่เห็น กดยิง แล้วกดแทง"
+        ? "กรอกเลขที่เห็น กดตกลง แล้วกดแทง"
         : "ได้เลขแล้ว — กดเริ่มใหม่เพื่อขอเลขอีกครั้ง",
 );
 
@@ -132,9 +130,11 @@ watch(
             v-if="phase === 'revealed'"
             type="button"
             class="lite__btn"
+            aria-label="เริ่มใหม่"
+            title="เริ่มใหม่"
             @click="onRestart"
           >
-            เริ่มใหม่
+            <ResetIcon />
           </button>
         </div>
         <NumberBar
@@ -143,13 +143,10 @@ watch(
           :can-restart="phase === 'revealed' || picks.length > 0"
           @shoot="sound.tap()"
           @bet="sound.tap()"
-          @open="isBetting = true"
           @restart="onRestart"
         />
       </div>
     </main>
-
-    <BetSheet v-if="isBetting" @close="isBetting = false" />
   </div>
 </template>
 
@@ -528,7 +525,8 @@ watch(
 .lite__btn {
   position: relative;
   flex: none;
-  --pulse-x: 1.42;
+  padding: 15px;
+  --pulse-x: 1.79;
 }
 .panel > * {
   pointer-events: auto;

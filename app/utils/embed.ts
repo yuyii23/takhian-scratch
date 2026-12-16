@@ -20,3 +20,13 @@ export function betMessage(picks: readonly string[]): BetMessage | null {
     placements: numbers.map(number => ({ number, codes: [] })),
   }
 }
+
+export function betLink(search: string, message: BetMessage): string | null {
+  try {
+    const url = new URL(new URLSearchParams(search).get('betUrl') ?? '')
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    url.searchParams.set('numbers', message.placements.map(p => p.number).join(','))
+    return url.href
+  }
+  catch { return null }
+}
