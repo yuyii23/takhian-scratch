@@ -1,6 +1,5 @@
 export const PICKS_KEY = 'takhian-scratch:picks:v1'
 export const PICK_MAX_DIGITS = 6
-export const PERMUTE_MAX_DIGITS = 3
 export const PICK_LIMIT = 60
 
 const THAI_DIGITS = '๐๑๒๓๔๕๖๗๘๙'
@@ -16,28 +15,10 @@ export function cleanDigits(input: string, max = PICK_MAX_DIGITS): string {
   return out
 }
 
-export function reversals(digits: string): string[] {
-  if (digits.length > PERMUTE_MAX_DIGITS) {
-    const back = [...digits].reverse().join('')
-    return back === digits ? [digits] : [digits, back]
-  }
-  const out: string[] = []
-  const walk = (rest: string, acc: string) => {
-    if (!rest) {
-      if (!out.includes(acc)) out.push(acc)
-      return
-    }
-    for (let i = 0; i < rest.length; i++) walk(rest.slice(0, i) + rest.slice(i + 1), acc + rest[i])
-  }
-  walk(digits, '')
-  return out
-}
-
-export function addPicks(list: readonly string[], digits: string, reverse: boolean, limit = PICK_LIMIT): string[] {
+export function addPicks(list: readonly string[], digits: string, limit = PICK_LIMIT): string[] {
   const d = cleanDigits(digits)
-  if (!d) return [...list]
-  const fresh = (reverse ? reversals(d) : [d]).filter(n => !list.includes(n))
-  return [...fresh, ...list].slice(0, limit)
+  if (!d || list.includes(d)) return [...list].slice(0, limit)
+  return [d, ...list].slice(0, limit)
 }
 
 export function sanitizePicks(raw: unknown): string[] {

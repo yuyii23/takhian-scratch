@@ -10,7 +10,6 @@ const emit = defineEmits<{ shoot: []; restart: []; bet: [] }>();
 const { picks, load, shoot, remove } = usePicks();
 const { embedded, bet } = useEmbed();
 const digits = ref("");
-const reverse = ref(false);
 
 onMounted(load);
 
@@ -22,7 +21,7 @@ function onInput(e: Event) {
 
 function onShoot() {
   if (!digits.value) return;
-  shoot(digits.value, reverse.value);
+  shoot(digits.value);
   digits.value = "";
   emit("shoot");
 }
@@ -78,17 +77,6 @@ function onBet() {
         :aria-label="`กรอกตัวเลข 1 ถึง ${PICK_MAX_DIGITS} หลัก`"
         @input="onInput"
       />
-      <button
-        type="button"
-        class="btn btn--ghost bar__btn"
-        :class="{ 'is-on': reverse }"
-        :aria-pressed="reverse"
-        aria-label="กลับเลข"
-        title="กลับเลข"
-        @click="reverse = !reverse"
-      >
-        <SwapIcon />
-      </button>
       <button type="submit" class="btn btn--gold bar__btn" :disabled="!digits">
         ตกลง
       </button>
@@ -213,11 +201,6 @@ function onBet() {
 }
 .bar__btn.btn--ghost {
   background: rgb(20 13 8 / 0.88);
-}
-.bar__btn.is-on {
-  border-color: #f3d58a;
-  background: linear-gradient(180deg, #f0d48c, #c79a45);
-  color: #231509;
 }
 .bar__btn:disabled {
   cursor: not-allowed;

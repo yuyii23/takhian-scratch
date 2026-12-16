@@ -18,8 +18,8 @@ export function usePicks() {
       }
       catch { picks.value = [] }
     },
-    shoot(digits: string, reverse: boolean) {
-      picks.value = addPicks(picks.value, digits, reverse)
+    shoot(digits: string) {
+      picks.value = addPicks(picks.value, digits)
       save()
     },
     remove(n: string) {
