@@ -342,6 +342,8 @@ watch(
   position: absolute;
   inset: 0;
   container-type: size;
+  /* นิ้วมักลูบเลยขอบแป้ง หรือลูบต่อหลังเลขออกครบ ต้องไม่กลายเป็นดึงหน้าเพื่อรีเฟรช */
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
   --cx: 0.5;
   --cy: 0.5;

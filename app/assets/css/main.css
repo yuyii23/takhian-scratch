@@ -15,7 +15,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body { margin: 0; }
+html, body { margin: 0; overscroll-behavior-y: none; }
 html {
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -31,7 +31,6 @@ body {
     radial-gradient(120% 80% at 50% 110%, rgb(90 55 25 / 0.5), transparent 60%),
     var(--brown-900);
   background-attachment: fixed;
-  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
 }
 
